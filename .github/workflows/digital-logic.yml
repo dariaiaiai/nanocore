@@ -1,0 +1,27 @@
+name: Digital Logic
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verilator:
+    name: Verilog ALU (Verilator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+
+      - name: Verilator version
+        run: verilator --version
+
+      - name: Verilate, build and run the ALU testbench
+        working-directory: hdl
+        run: |
+          verilator --cc --exe --build -j 0 --top-module alu \
+            -Wno-WIDTH -Wno-UNUSED tb_alu.cpp alu.v
+          ./obj_dir/Valu
